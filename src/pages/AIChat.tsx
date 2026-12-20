@@ -157,7 +157,7 @@ export function AIChat() {
                         {last.invalid_citations.length > 0 && <p className="text-danger">The answer cites sources that do not exist: {last.invalid_citations.join(", ")}</p>}
                       </div>}
                       {m.sources.length > 0 && <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setSelected(i); setActive(null); }}>{m.sources.length} sources</Button>}
-                    </div>)}}
+                    </div>)}
                 {pending && <>
                   <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary/20 px-3.5 py-2">{pending.question}</div>
                   <div className="max-w-[95%]">

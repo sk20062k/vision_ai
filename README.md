@@ -73,4 +73,5 @@ docker rm -f vision-ai-fake
 
 ## Serving it elsewhere
 
-To put it on your own domain behind a login, see [deploy/README.md](deploy/README.md). The backend has no login of its own, so never expose it without one.
+Production deploy (Cloudflare Workers + GitHub Actions, backend via tunnel): [deploy/README.md](deploy/README.md).
+The backend has no login of its own, so never expose it without protection (API key and/or Cloudflare Access).
