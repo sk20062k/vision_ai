@@ -1,0 +1,26 @@
+# The frontend on your own domain through a Cloudflare Tunnel. Read README.md first:
+# the backend has no login, so Cloudflare Access must protect the domain BEFORE the tunnel runs.
+name: vision-ai-web
+
+services:
+  web:
+    image: caddy:2
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../../dist:/srv:ro # made by: npm run build
+    ports: ["127.0.0.1:8899:80"] # to check it on this machine
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?put the tunnel token in deploy/.env}
+    depends_on: [web]
+    restart: unless-stopped
+
+# The backend's network, where "api" is reachable. Start the backend first.
+networks:
+  default:
+    name: video-intelligence_default
+    external: true

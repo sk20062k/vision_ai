@@ -32,6 +32,16 @@ export function unreachableMessage(): string {
   );
 }
 
+/** ngrok's free plan shows browsers a warning page instead of the answer unless this header is sent. */
+export function tunnelHeaders(url: string): Record<string, string> {
+  return /\.ngrok(-free)?\.(app|dev|io)$/.test(new URL(url).hostname) ? { "ngrok-skip-browser-warning": "1" } : {};
+}
+
+/** Headers every request to the connected server carries. */
+export function serverHeaders(url: string, key = useConnection.getState().apiKey): Record<string, string> {
+  return { ...tunnelHeaders(url), ...(key ? { "X-API-Key": key } : {}) };
+}
+
 export function baseUrl(): string {
   const url = useConnection.getState().baseUrl;
   if (!url) throw new ApiError(0, "Not connected to a server.");
@@ -57,7 +67,8 @@ export function withQuery(path: string, query?: Query): string {
 export async function send(path: string, init?: RequestInit): Promise<Response> {
   let response: Response;
   try {
-    response = await fetch(baseUrl() + path, init);
+    const url = baseUrl();
+    response = await fetch(url + path, { ...init, headers: { ...serverHeaders(url), ...init?.headers } });
   } catch (error) {
     if ((error as Error).name === "AbortError") throw error;
     throw new ApiError(0, unreachableMessage());

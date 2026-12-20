@@ -1,6 +1,6 @@
 /** XMLHttpRequest, because fetch cannot report how much of an upload has been sent. */
 import type { Video } from "@/types/api";
-import { ApiError, baseUrl, errorMessage, unreachableMessage } from "./client";
+import { ApiError, baseUrl, errorMessage, serverHeaders, unreachableMessage } from "./client";
 
 export type UploadFields = { camera_id?: string; recorded_at?: string };
 
@@ -18,6 +18,7 @@ export function uploadVideo(
     if (fields.recorded_at) form.append("recorded_at", fields.recorded_at);
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${baseUrl()}/knowledge/${encodeURIComponent(knowledgeId)}/videos`);
+    for (const [name, value] of Object.entries(serverHeaders(baseUrl()))) xhr.setRequestHeader(name, value);
     xhr.upload.onprogress = (event) => event.lengthComputable && onProgress(event.loaded / event.total);
     xhr.onload = () => {
       let body: unknown = null;

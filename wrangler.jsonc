@@ -1,0 +1,10 @@
+// The built frontend as static files on Cloudflare Workers. Deploy with: npm run deploy
+{
+  "name": "vision-ai",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown paths such as /videos/abc open the app, not a 404 page.
+    "not_found_handling": "single-page-application"
+  }
+}

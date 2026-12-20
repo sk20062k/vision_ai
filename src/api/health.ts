@@ -1,5 +1,5 @@
 import type { Health } from "@/types/api";
-import { ApiError, unreachableMessage } from "./client";
+import { ApiError, errorMessage, serverHeaders, tunnelHeaders, unreachableMessage } from "./client";
 
 export function normaliseUrl(input: string): string {
   const url = new URL(input.trim()); // throws on nonsense
@@ -11,7 +11,7 @@ export function normaliseUrl(input: string): string {
 export async function fetchHealth(url: string, signal?: AbortSignal): Promise<Health> {
   let response: Response;
   try {
-    response = await fetch(`${url}/health`, { signal });
+    response = await fetch(`${url}/health`, { signal, headers: tunnelHeaders(url) });
   } catch {
     throw new ApiError(0, unreachableMessage());
   }
@@ -20,4 +20,17 @@ export async function fetchHealth(url: string, signal?: AbortSignal): Promise<He
     throw new ApiError(response.status, "That address answers, but it is not a VISION AI server.");
   }
   return body;
+}
+
+/** /health needs no key, so a key is tried on a real request before it is accepted. */
+export async function checkKey(url: string, key: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${url}/knowledge?limit=1`, { headers: serverHeaders(url, key) });
+  } catch {
+    throw new ApiError(0, unreachableMessage());
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, errorMessage(await response.json().catch(() => null), response.status));
+  }
 }

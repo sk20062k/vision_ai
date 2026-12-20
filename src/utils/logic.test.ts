@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { errorMessage, withQuery } from "@/api/client";
+import { errorMessage, serverHeaders, tunnelHeaders, withQuery } from "@/api/client";
 import { normaliseUrl } from "@/api/health";
 import { createParser, type ServerEvent } from "@/api/sse";
 import type { Stage } from "@/types/api";
@@ -61,4 +61,16 @@ it("formats times and addresses", () => {
   expect(withQuery("/a", { x: 1, y: "", z: undefined, w: null })).toBe("/a?x=1");
   expect(errorMessage({ detail: [{ loc: ["body", "name"], msg: "too short" }] }, 422)).toBe("name: too short");
   expect(errorMessage(null, 500)).toContain("500");
+});
+
+it("skips the ngrok warning page only on ngrok addresses", () => {
+  expect(tunnelHeaders("https://abc-def.ngrok-free.app")).toEqual({ "ngrok-skip-browser-warning": "1" });
+  expect(tunnelHeaders("https://abc.ngrok-free.dev")).not.toEqual({});
+  expect(tunnelHeaders("http://127.0.0.1:8770")).toEqual({});
+  expect(tunnelHeaders("https://ngrok-free.app.example.com")).toEqual({});
+});
+
+it("sends the key only when there is one", () => {
+  expect(serverHeaders("http://127.0.0.1:8770", "secret")).toEqual({ "X-API-Key": "secret" });
+  expect(serverHeaders("http://127.0.0.1:8770", "")).toEqual({});
 });

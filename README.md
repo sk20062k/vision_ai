@@ -18,10 +18,11 @@ npm install
 npm run dev                  # http://localhost:5180
 ```
 
-Open <http://localhost:5180> and press **Connect to server** (default `http://127.0.0.1:8770`). No key or login.
+Open <http://localhost:5180> and press **Connect to server** (default `http://127.0.0.1:8770`). Enter the API key
+if the server requires one (`DEFAULT_TENANT` empty in its `.env`); the key is the part of `API_KEYS` before `:demo`.
 
 The backend must allow this page's address: `CORS_ORIGINS` in its `.env` needs `http://localhost:5180`
-(already set on this machine). It also needs `DEFAULT_TENANT` set, because this app sends no API key.
+(already set on this machine).
 
 Port 5180 is used because 5173 was taken by another project here.
 
@@ -72,6 +73,4 @@ docker rm -f vision-ai-fake
 
 ## Serving it elsewhere
 
-`npm run build` puts static files in `dist/`. Serve them with any web server that sends unknown paths to
-`index.html`, and add that address to the backend's `CORS_ORIGINS`. The backend has no login and listens on its
-own machine only; put authentication in front of both before using them on a network.
+To put it on your own domain behind a login, see [deploy/README.md](deploy/README.md). The backend has no login of its own, so never expose it without one.

@@ -1,0 +1,22 @@
+# Serves the built frontend and passes API calls to the backend, all on one address.
+:80 {
+	# Signed media links without /api, such as those inside the printable accident report.
+	# Frontend pages never carry a "sig" parameter.
+	@signed {
+		query sig=*
+		not path /api/*
+	}
+	handle @signed {
+		reverse_proxy api:8000
+	}
+
+	handle_path /api/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

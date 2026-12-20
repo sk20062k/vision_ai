@@ -6,3 +6,5 @@ e2e/screenshots/
 *.tsbuildinfo
 .env
 e2e/.seed/
+.wrangler/
+vision-ai-frontend.zip

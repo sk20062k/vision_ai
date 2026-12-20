@@ -31,7 +31,8 @@ test("connect: a wrong address is explained, the right one opens the workspace",
   await page.getByLabel("Backend API URL").fill(BACKEND + "/");
   await page.getByRole("button", { name: "Connect to server" }).click();
   await expect(page).toHaveURL(/\/knowledge$/); // back to where the user was going
-  await expect(page.getByText("Degraded")).toBeVisible();
+  // "Degraded" when the backend project's video model is stopped, "Connected" when it is running.
+  await expect(page.getByText(/^(Connected|Degraded)$/)).toBeVisible();
 });
 
 test("overview shows real counts", async () => {
