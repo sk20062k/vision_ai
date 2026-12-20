@@ -109,8 +109,8 @@ export function AIChat() {
       <PageHeader title="Knowledge Chat" description="Ask questions; answers cite the clips they rest on. For a plain list of matching moments use Video Search."
         actions={<Button variant="primary" onClick={() => setPicker("new")}><MessageSquarePlus className="size-3.5" aria-hidden />New chat</Button>} />
       {health.data?.answer_model === "not set" && <div className="mb-3"><Banner>Chat is unavailable: no answer model is configured on the server.</Banner></div>}
-      <div className="grid items-start gap-3 lg:grid-cols-[14rem_1fr] xl:grid-cols-[14rem_1fr_20rem]">
-        <Card className="max-h-[75vh] overflow-auto p-2">
+      <div className="grid items-start gap-4 lg:grid-cols-[14rem_minmax(0,1fr)] xl:grid-cols-[14rem_minmax(0,1fr)_21rem]">
+        <Card className="max-h-[75vh] overflow-auto p-2 max-lg:max-h-48">
           {list.isLoading ? <Loading /> : list.isError ? <ErrorState error={list.error} retry={list.refetch} />
             : !list.data!.chats.length ? <p className="p-2 text-muted">No chats yet.</p>
             : <ul className="space-y-0.5">{list.data!.chats.map((c) => (
@@ -123,7 +123,8 @@ export function AIChat() {
                 </li>))}</ul>}
         </Card>
 
-        <Card className="flex h-[75vh] min-w-0 flex-col">
+        <Card className="flex h-[calc(100vh-11rem)] min-w-0 flex-col">
+          {/* The conversation column is centred and capped for reading comfort. */}
           {!chatId ? <div className="m-auto p-4"><Empty title="Start a chat">
               <p>Attach one or more Knowledge collections and ask about the footage.</p>
               <Button variant="primary" onClick={() => setPicker("new")}>New chat</Button></Empty></div>
@@ -136,13 +137,16 @@ export function AIChat() {
                 {!chat.data!.knowledge_ids.length && <span className="text-xs text-warning">nothing</span>}
                 <Button size="sm" variant="ghost" onClick={() => setPicker("edit")}>Change</Button>
               </div>
-              <div className="min-h-0 flex-1 space-y-4 overflow-auto p-3" aria-live="polite">
-                {!messages.length && !pending && <div className="space-y-2 py-6 text-center">
-                  <p className="text-muted">Try asking:</p>
+              <div className="min-h-0 flex-1 space-y-5 overflow-auto px-4 py-4" aria-live="polite">
+                <div className="mx-auto w-full max-w-3xl space-y-5">
+                {!messages.length && !pending && <div className="space-y-3 py-10 text-center">
+                  <p className="text-2xl">🎥</p>
+                  <p className="text-lg font-medium">Ask about your footage</p>
+                  <p className="text-sm text-muted">Answers cite the clips they rest on.</p>
                   <div className="flex flex-wrap justify-center gap-2">{EXAMPLES.map((q) => <Button key={q} size="sm" onClick={() => void ask(q)}>{q}</Button>)}</div>
                 </div>}
                 {messages.map((m, i) => m.role === "user"
-                  ? <div key={i} className="ml-auto w-fit max-w-[85%] rounded-lg bg-raised px-3 py-1.5">{m.content}</div>
+                  ? <div key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary/20 px-3.5 py-2">{m.content}</div>
                   : <div key={i} className="max-w-[95%]">
                       <Answer text={m.content} sources={m.sources} invalid={i === lastAssistant ? last?.invalid_citations : undefined} onCite={(s) => cite(s, i)} />
                       {m.sources.length > 0 && !m.cited.length && <p className="mt-1 text-xs text-warning">This answer does not cite its sources — check them.</p>}
@@ -153,12 +157,12 @@ export function AIChat() {
                         {last.invalid_citations.length > 0 && <p className="text-danger">The answer cites sources that do not exist: {last.invalid_citations.join(", ")}</p>}
                       </div>}
                       {m.sources.length > 0 && <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setSelected(i); setActive(null); }}>{m.sources.length} sources</Button>}
-                    </div>)}
+                    </div>)}}
                 {pending && <>
-                  <div className="ml-auto w-fit max-w-[85%] rounded-lg bg-raised px-3 py-1.5">{pending.question}</div>
+                  <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-primary/20 px-3.5 py-2">{pending.question}</div>
                   <div className="max-w-[95%]">
                     {pending.text ? <Answer text={pending.text} sources={pending.sources} onCite={(s) => { setActive(s.n); setClip(clipOf(s)); }} />
-                      : pending.state === "streaming" && <p className="animate-pulse text-muted">{pending.sources.length ? "Writing the answer…" : "Looking through the footage…"}</p>}
+                      : pending.state === "streaming" && <p className="animate-pulse text-muted" role="status">{pending.sources.length ? "Writing the answer…" : "Looking through the footage…"}</p>}
                     {pending.state !== "streaming" && <div className="mt-2 space-y-1">
                       <p className={pending.state === "failed" ? "text-danger" : "text-warning"}>{pending.state === "failed" ? pending.error : "Stopped."} This answer was not saved.</p>
                       <Button size="sm" onClick={() => void ask(pending.question)}>Ask again</Button>
@@ -166,20 +170,21 @@ export function AIChat() {
                   </div>
                 </>}
                 <div ref={bottom} />
+                </div>
               </div>
-              <form onSubmit={submit} className="border-t border-line p-2">
-                <div className="flex gap-2">
+              <form onSubmit={submit} className="border-t border-line p-3">
+                <div className="mx-auto flex max-w-3xl gap-2">
                   <Textarea aria-label="Your question" rows={2} maxLength={4000} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={enter} placeholder="Ask about your footage…" />
                   {pending?.state === "streaming"
                     ? <Button onClick={stop} aria-label="Stop"><Square className="size-3.5" />Stop</Button>
                     : <Button type="submit" variant="primary" disabled={!draft.trim()} aria-label="Send"><Send className="size-3.5" /></Button>}
                 </div>
-                <p className="mt-1 text-[11px] text-muted">Answers use the best matching passages, not all footage. They cannot count how often something happened. Verify with the clips.</p>
+                <p className="mx-auto mt-1.5 max-w-3xl text-xs text-muted">Answers use the best matching passages, not all footage. They cannot count how often something happened. Verify with the clips.</p>
               </form>
             </>}
         </Card>
 
-        <Card className="max-h-[75vh] overflow-auto p-2 lg:col-span-2 xl:col-span-1">
+        <Card className="max-h-[75vh] overflow-auto p-2 lg:col-span-2 xl:sticky xl:top-6 xl:col-span-1 xl:max-h-[calc(100vh-8rem)]">
           <h2 className="mb-2 px-1">Sources</h2>
           {!panel.length ? <p className="px-1 text-muted">The clips behind an answer appear here.</p>
             : <div className="space-y-2">{panel.map((s) => <SourceCard key={s.n} source={s} active={active === s.n} onPlay={() => { setActive(s.n); setClip(clipOf(s)); }} />)}</div>}

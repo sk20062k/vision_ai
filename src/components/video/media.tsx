@@ -9,14 +9,24 @@ import { words } from "@/utils/format";
 import { currentStage, videoState } from "@/utils/status";
 
 export function Thumb({ path, className, alt = "" }: { path?: string; className?: string; alt?: string }) {
-  const [broken, setBroken] = useState(false);
-  useEffect(() => setBroken(false), [path]);
+  const [state, setState] = useState<"loading" | "ready" | "none">("loading");
+  useEffect(() => setState(path ? "loading" : "none"), [path]);
   const box = cn("shrink-0 overflow-hidden rounded bg-raised", className ?? "h-14 w-24");
-  if (!path || broken) {
-    return <div className={cn(box, "grid place-items-center")} aria-hidden><Film className="size-4 text-muted" /></div>;
+  if (!path || state === "none") {
+    return <div className={cn(box, "grid place-items-center")} aria-hidden title="No preview"><Film className="size-4 text-muted/70" /></div>;
   }
-  return <img className={cn(box, "object-cover")} src={mediaUrl(path)} alt={alt} loading="lazy"
-    referrerPolicy="no-referrer" onError={() => setBroken(true)} />;
+  return (
+    <span className={cn(box, "relative block")}>
+      {state === "loading" && <span aria-hidden className="absolute inset-0 animate-shimmer bg-[linear-gradient(110deg,transparent_30%,rgba(255,255,255,0.06)_50%,transparent_70%)] bg-[length:200%_100%]" />}
+      <img
+        className={cn("size-full object-cover transition-opacity duration-200", state === "loading" ? "opacity-0" : "opacity-100")}
+        src={mediaUrl(path)} alt={alt} loading="lazy"
+        referrerPolicy="no-referrer"
+        onLoad={() => setState("ready")}
+        onError={() => setState("none")}
+      />
+    </span>
+  );
 }
 
 export function VideoStatus({ video }: { video: Video }) {
@@ -31,7 +41,7 @@ export function VideoStatus({ video }: { video: Video }) {
       {state === "queued" && <Badge>Queued</Badge>}
       {state === "done" && <Badge>Processed</Badge>}
       {video.ready_for_chat && analysing && <Badge tone="info">Analysis still running</Badge>}
-      <span className="text-[11px] text-muted">{video.progress} stages</span>
+      <span className="text-xs tabular-nums text-muted">{video.progress} stages</span>
     </span>
   );
 }
